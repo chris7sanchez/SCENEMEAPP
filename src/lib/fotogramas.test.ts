@@ -7,7 +7,7 @@ import {
 } from './fotogramas';
 import { firmaStripeValida } from './stripe-firma';
 
-const IMG = 'https://firebasestorage.googleapis.com/v0/b/xperimental-hub.appspot.com/o/users%2Fabc123%2Ffotogramas%2Fp1.jpg?alt=media&token=t';
+const IMG = 'https://firebasestorage.googleapis.com/v0/b/scene-me.firebasestorage.app/o/users%2Fabc123%2Ffotogramas%2Fp1.jpg?alt=media&token=t';
 const plano = (id: string, extra: Partial<Plano> = {}): Plano => ({ id, imagen: IMG, ruta: `users/abc123/fotogramas/${id}.jpg`, creado: 0, ...extra });
 const deck = (n: number): Deck => ({ id: 'd', nombre: 'D', creado: 0, planos: Array.from({ length: n }, (_, i) => plano(`p${i}`)) });
 
