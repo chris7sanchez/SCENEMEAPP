@@ -15,6 +15,7 @@ export const metadata: Metadata = {
     title: 'SCENE ME — Un studio para el actor',
     description:
         'Book, escena a medida y self-tape con dirección de casting en Madrid. Y unos Estudios donde entrenar a diario: una escena al día, el guion entero con réplicas, y una comunidad que te devuelve otras miradas.',
+    alternates: { canonical: 'https://scenemeapp.com/' },
 };
 
 /*
@@ -48,11 +49,20 @@ export default function Portada() {
                     __html: JSON.stringify({
                         '@context': 'https://schema.org',
                         '@type': 'LocalBusiness',
+                        '@id': 'https://scenemeapp.com/#studio',
                         name: 'SCENE ME',
-                        image: 'https://www.scenemeapp.com/apple-touch-icon.png',
+                        image: 'https://scenemeapp.com/apple-touch-icon.png',
                         description:
                             'Studio para actores en Madrid. Book, escenas a medida y self-tapes con dirección de casting, y unos Estudios donde entrenar a diario con escenas, ensayo de guion con réplicas y comunidad.',
-                        url: 'https://www.scenemeapp.com',
+                        url: 'https://scenemeapp.com/',
+                        // El mismo @id que usa su web personal: así buscadores y
+                        // asistentes saben que es la misma persona.
+                        founder: {
+                            '@type': 'Person',
+                            '@id': 'https://christiansanchez.es/#christian-sanchez',
+                            name: 'Christian Sánchez',
+                            url: 'https://christiansanchez.es/',
+                        },
                         address: {
                             '@type': 'PostalAddress',
                             addressLocality: 'Madrid',
