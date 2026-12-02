@@ -66,10 +66,10 @@ export function Cierre() {
                             falta.
                         </p>
                         <a
-                            href="mailto:info@scenemeapp.com"
-                            className="pel-enlace w-fit text-[0.9375rem]"
+                            href="mailto:xperimentalactingstudio@gmail.com"
+                            className="pel-enlace w-fit max-w-full break-all text-[0.9375rem]"
                         >
-                            info@scenemeapp.com
+                            xperimentalactingstudio@gmail.com
                         </a>
                     </div>
 
