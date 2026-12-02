@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,7 +37,12 @@ export default function ProfileForm({ onComplete, initialEmail, perfil }: Profil
         photos: [],
         video: null
     });
-    const fotosGuardadas = perfil?.photos?.length ?? 0;
+    // Lo guardado son enlaces, aunque el tipo diga File.
+    const guardadas = (perfil?.photos ?? []) as unknown as string[];
+    const fotosGuardadas = guardadas.length;
+    const nuevas = useMemo(() => profile.photos.map((f) => URL.createObjectURL(f)), [profile.photos]);
+    useEffect(() => () => nuevas.forEach((u) => URL.revokeObjectURL(u)), [nuevas]);
+    const miniaturas = nuevas.length ? nuevas : guardadas;
 
     const [errors, setErrors] = useState<Partial<Record<keyof UserProfile, string>>>({});
 
@@ -126,8 +131,12 @@ export default function ProfileForm({ onComplete, initialEmail, perfil }: Profil
     return (
         <div className="max-w-3xl mx-auto p-6 bg-card border border-white/10 rounded-xl shadow-2xl">
             <div className="text-center mb-8">
-                <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
-                    <User className="w-8 h-8 text-primary-foreground" />
+                {/* La primera foto es la de perfil. */}
+                <div className="w-24 h-24 bg-primary rounded-full flex items-center justify-center mx-auto mb-4 overflow-hidden">
+                    {miniaturas[0]
+                        // eslint-disable-next-line @next/next/no-img-element
+                        ? <img src={miniaturas[0]} alt="Tu foto de perfil" className="w-full h-full object-cover" />
+                        : <User className="w-10 h-10 text-primary-foreground" />}
                 </div>
                 <h2 className="text-3xl font-display text-primary mb-2">Perfil del Actor</h2>
                 <p className="text-muted-foreground">Completa tu ficha técnica para nuestra base de datos.</p>
@@ -239,12 +248,20 @@ export default function ProfileForm({ onComplete, initialEmail, perfil }: Profil
                             <ImageIcon className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
                             <p className="text-sm text-muted-foreground">
                                 {profile.photos.length > 0
-                                    ? `${profile.photos.length} fotos seleccionadas`
+                                    ? `Sin guardar: ${profile.photos.length}. Pulsa «Guardar Perfil»`
                                     : fotosGuardadas
-                                        ? `Tienes ${fotosGuardadas} guardadas. Sube otras para cambiarlas`
+                                        ? `Fotos guardadas: ${fotosGuardadas}. Sube otras para cambiarlas`
                                         : "Arrastra o haz clic para subir fotos"}
                             </p>
                         </div>
+                        {miniaturas.length > 1 && (
+                            <div className="grid grid-cols-3 gap-2">
+                                {miniaturas.slice(1).map((url, i) => (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img key={url} src={url} alt={`Foto ${i + 2}`} className="aspect-[3/4] w-full rounded-lg border border-white/20 object-cover" />
+                                ))}
+                            </div>
+                        )}
                     </div>
                     <div className="space-y-4">
                         <div className="space-y-2">
