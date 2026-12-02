@@ -1,4 +1,4 @@
-import { z } from 'genkit';
+import { z } from 'zod';
 
 // ============================================
 // ANTIGRAVITY SCHEMAS v2.0

@@ -24,7 +24,7 @@ punto: cómo estaba, qué se ha hecho y qué queda.
 | 17 | Devolver datos necesarios | ✅ Los errores ya no devuelven `error.message`, trazas ni respuestas de los proveedores; `send-email` ya no devuelve la respuesta de Resend. Borradas las rutas de prueba (`test-ai` enseñaba trozos de la clave de Gemini). |
 | 18 | Security headers | ✅ `vercel.json`: HSTS, CSP (`frame-ancestors`, `object-src`, `base-uri`), nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy. |
 | 19 | Forzar HTTPS | ✅ Vercel redirige a HTTPS y ahora además va HSTS + `upgrade-insecure-requests`. |
-| 20 | Escanear dependencias | ✅ Next 16.0.7 → 16.4.2 (tenía 2 fallos críticos), `npm audit fix`, quitados `next-pwa` y `patch-package` (no se usaban). Quedan avisos en `firebase` 11 y en la telemetría de `genkit` (ver abajo). |
+| 20 | Escanear dependencias | ✅ Next 16.0.7 → 16.4.6 (tenía 2 fallos críticos), `npm audit fix`, quitados `next-pwa` y `patch-package` (no se usaban). 02/12/2026: quitado Genkit (Gemini se llama por REST, `src/ai/gemini-json.ts`; lo antiguo está en `_PARKING/genkit-2026-12-02/`), `zod` 4 y `overrides` de `@grpc/grpc-js` y `uuid`. `npm audit`: 0 avisos. |
 
 ## Reglas de Firebase
 
@@ -54,9 +54,9 @@ de Firestore y 2 de Storage. Con las reglas antiguas, 7 de los abusos pasaban.
   aparecen en filtraciones (sólo en plan Pro).
 - **Supabase**: el trigger `auto_confirm_email` confirma los emails sin
   verificarlos. Se puede quitar cuando Resend tenga el dominio verificado.
-- **`firebase` 11 → 12**: arregla el aviso de `@grpc/grpc-js`, que sólo afecta
-  si se usa Firestore cliente desde el servidor. Es un cambio de versión
-  grande: con pruebas aparte.
+- **Quitar el `override` de `@grpc/grpc-js`** de `package.json` cuando Firebase
+  publique el arreglo (firebase-js-sdk#10400, PR #10412): a 02/12/2026 ni la
+  última versión (13.4.0) lo corrige, porque sigue pidiendo `~1.9.0`.
 - **La clave de TMDB**: no está configurada en Vercel (nunca llegó a filtrarse).
   Cuando se quiera la búsqueda de películas, se guarda como `TMDB_KEY`, sin
   `NEXT_PUBLIC_`.
