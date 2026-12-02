@@ -28,7 +28,7 @@ export default function Step1PhotoType({ formData, updateForm, setStep, setFlowT
         if (typeId === 'event') {
             // Special handling for events? Or just select it and show info?
             // User requested email redirection or info
-            window.location.href = "mailto:xperimentalactingstudio@gmail.com?subject=Consulta%20Evento%20Personalizado";
+            window.location.href = "mailto:info@scenemeapp.com?subject=Consulta%20Evento%20Personalizado";
             return;
         }
 

@@ -34,7 +34,7 @@ export default function Step1PhotoSelection({ formData, updateForm, setStep, set
 
     const handleContinue = () => {
         if (selectedType === 'event') {
-            window.location.href = "mailto:xperimentalactingstudio@gmail.com?subject=Consulta%20Personalizada";
+            window.location.href = "mailto:info@scenemeapp.com?subject=Consulta%20Personalizada";
             return;
         }
         setStep(2); // Go to Dates

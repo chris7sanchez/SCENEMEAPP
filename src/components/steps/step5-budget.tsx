@@ -246,7 +246,7 @@ export default function Step5Budget({ formData, updateForm, setStep }: Step5Budg
                 <div className="space-y-3">
                     <div className="flex justify-between items-end">
                         <Label className="font-subheadline text-lg text-white">Fecha(s) de Rodaje</Label>
-                        <a href="mailto:xperimentalactingstudio@gmail.com?subject=Duda%20sobre%20fechas" className="text-xs text-primary underline hover:text-white transition-colors">
+                        <a href="mailto:info@scenemeapp.com?subject=Duda%20sobre%20fechas" className="text-xs text-primary underline hover:text-white transition-colors">
                             ¿Tienes dudas? Contáctanos
                         </a>
                     </div>
