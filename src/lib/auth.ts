@@ -499,20 +499,12 @@ export const auth = {
     },
 
     updateProfile: async (profile: UserProfile): Promise<void> => {
-        if (!firebaseAuth || !db) return;
-        const user = firebaseAuth.currentUser;
-        if (!user) return;
-
-        try {
-            // Use setDoc with merge: true instead of updateDoc
-            // This ensures that if the document doesn't exist (e.g. registration failed halfway),
-            // it will be created now.
-            await setDoc(doc(db, "users", user.uid), {
-                profile
-            }, { merge: true });
-            // Optional: Update local cache if needed for immediate UI updates without refetching
-        } catch (error) {
-            console.error("Error updating profile:", error);
-        }
+        const user = firebaseAuth?.currentUser;
+        // Quien llama enseña el error: antes se callaba y parecía guardado.
+        if (!user || !db) throw new Error("Inicia sesión para guardar tu perfil.");
+        // Use setDoc with merge: true instead of updateDoc
+        // This ensures that if the document doesn't exist (e.g. registration failed halfway),
+        // it will be created now.
+        await setDoc(doc(db, "users", user.uid), { profile }, { merge: true });
     }
 };

@@ -10,16 +10,18 @@ import { ETHNICITIES } from "@/lib/data";
 import { UserProfile } from "@/lib/types";
 import { Upload, User, Video, Image as ImageIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { perfilAGuardar } from "@/lib/perfil";
 import { useToast } from "@/hooks/use-toast";
 
 interface ProfileFormProps {
     onComplete: (profile: UserProfile) => void;
     initialEmail: string;
+    /** Lo ya guardado en la cuenta, para no enseñar el formulario vacío. */
+    perfil?: UserProfile | null;
 }
 
-export default function ProfileForm({ onComplete, initialEmail }: ProfileFormProps) {
+export default function ProfileForm({ onComplete, initialEmail, perfil }: ProfileFormProps) {
     const [profile, setProfile] = useState<UserProfile>({
-        email: initialEmail,
         firstName: "",
         lastName: "",
         phone: "",
@@ -29,9 +31,13 @@ export default function ProfileForm({ onComplete, initialEmail }: ProfileFormPro
         ethnicity: "",
         experience: "",
         languages: "",
+        ...perfil,
+        email: perfil?.email || initialEmail,
+        // Aquí sólo van los archivos NUEVOS; los guardados son enlaces.
         photos: [],
         video: null
     });
+    const fotosGuardadas = perfil?.photos?.length ?? 0;
 
     const [errors, setErrors] = useState<Partial<Record<keyof UserProfile, string>>>({});
 
@@ -67,106 +73,53 @@ export default function ProfileForm({ onComplete, initialEmail }: ProfileFormPro
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (validate()) {
-            setIsUploading(true);
-            try {
-                // Dynamic import to avoid SSR issues with auth/storage
-                const { auth } = await import('@/lib/auth');
+        if (!validate()) return;
+        setIsUploading(true);
+        try {
+            // Dynamic import to avoid SSR issues with auth/storage
+            const { auth } = await import('@/lib/auth');
+            const { uploadUserAvatar, uploadFile } = await import('@/lib/storage');
 
-                // Try to import storage, but handle failure if not configured
-                let storageModule;
+            const user = await auth.getCurrentUser();
+            if (!user) throw new Error("Inicia sesión para guardar tu perfil.");
+
+            const fallos: string[] = [];
+            const subir = async (nombre: string, subida: () => Promise<string>) => {
                 try {
-                    storageModule = await import('@/lib/storage');
-                } catch (e) {
-                    console.warn("Storage module not available", e);
+                    return await subida();
+                } catch (error) {
+                    console.error(`No se pudo subir ${nombre}`, error);
+                    fallos.push(nombre);
+                    return null;
                 }
+            };
 
-                const user = await auth.getCurrentUser();
-                if (!user) {
-                    throw new Error("No user found");
-                }
-
-                let photoUrls: string[] = [];
-                let videoUrl = null;
-
-                if (storageModule) {
-                    const { uploadUserAvatar, uploadFile } = storageModule;
-
-                    if (profile.photos && profile.photos.length > 0) {
-                        // Upload first photo as avatar
-                        try {
-                            const avatarUrl = await uploadUserAvatar(user.uid, profile.photos[0]);
-                            photoUrls.push(avatarUrl);
-                        } catch (e) {
-                            console.error("Avatar upload failed", e);
-                            toast({ title: "Error al subir foto", description: "No se pudo guardar la foto de perfil.", variant: "destructive" });
-                        }
-
-                        // Upload remaining photos
-                        for (let i = 1; i < profile.photos.length; i++) {
-                            try {
-                                const url = await uploadFile(profile.photos[i], `users/${user.uid}/photos/${profile.photos[i].name}`);
-                                photoUrls.push(url);
-                            } catch (e) {
-                                console.error(`Photo ${i} upload failed`, e);
-                            }
-                        }
-                    }
-
-                    try {
-                        if (profile.video) {
-                            videoUrl = await uploadFile(profile.video, `users/${user.uid}/videos/${profile.video.name}`);
-                        }
-                    } catch (videoError) {
-                        console.warn("Video upload failed, continuing without video:", videoError);
-                        toast({ title: "Error al subir video", description: "El video no se pudo guardar. Intenta con un enlace.", variant: "destructive" });
-                    }
-                }
-
-                const profileWithUrls = {
-                    ...profile,
-                    photos: photoUrls.length > 0 ? photoUrls : profile.photos, // Keep original files if upload failed/skipped so UI doesn't break immediately
-                    video: videoUrl || profile.video
-                };
-
-                // If we have files but no URLs (upload failed), we might want to strip the files before saving to Firestore to avoid "cannot save custom object" error
-                // Firestore cannot save File objects.
-                const profileForFirestore = {
-                    ...profileWithUrls,
-                    photos: photoUrls, // Only save URLs
-                    video: videoUrl // Only save URL
-                };
-
-                onComplete(profileForFirestore as any);
-
-            } catch (error: any) {
-                console.error("Error uploading files:", error);
-
-                // Show a more specific message so the user knows what happened
-                let errorMessage = "Hubo un problema al subir los archivos.";
-                if (error.code === 'storage/unauthorized') {
-                    errorMessage = "No tienes permiso para subir archivos. Se guardarán solo tus datos.";
-                } else if (error.message) {
-                    errorMessage = `Error de subida: ${error.message}. Se guardarán solo tus datos.`;
-                }
-
-                toast({
-                    title: "Perfil actualizado",
-                    description: errorMessage,
-                    variant: "default",
-                    className: "bg-yellow-500 text-white border-none"
-                });
-
-                // Even if upload fails critically, try to save text data (stripping files)
-                const profileClean = {
-                    ...profile,
-                    photos: [],
-                    video: null
-                };
-                onComplete(profileClean);
-            } finally {
-                setIsUploading(false);
+            const fotos: string[] = [];
+            // La primera foto es la de perfil.
+            for (const [i, foto] of profile.photos.entries()) {
+                const url = await subir(foto.name, () => i === 0
+                    ? uploadUserAvatar(user.uid, foto)
+                    : uploadFile(foto, `users/${user.uid}/photos/${foto.name}`));
+                if (url) fotos.push(url);
             }
+            const archivo = profile.video;
+            const video = archivo
+                ? await subir(archivo.name, () => uploadFile(archivo, `users/${user.uid}/videos/${archivo.name}`))
+                : null;
+
+            const guardado = perfilAGuardar({ ...profile, email: user.email }, fotos, video);
+            await auth.updateProfile(guardado as unknown as UserProfile);
+            onComplete(guardado as unknown as UserProfile);
+            setProfile((p) => ({ ...p, photos: [], video: null }));
+
+            toast(fallos.length
+                ? { title: "Datos guardados, pero faltan archivos", description: `No se pudo subir: ${fallos.join(', ')}`, variant: "destructive" }
+                : { title: "Perfil guardado" });
+        } catch (error: any) {
+            console.error("Error guardando el perfil:", error);
+            toast({ title: "No se ha guardado el perfil", description: error?.message || "Inténtalo de nuevo.", variant: "destructive" });
+        } finally {
+            setIsUploading(false);
         }
     };
 
@@ -240,7 +193,7 @@ export default function ProfileForm({ onComplete, initialEmail }: ProfileFormPro
                     </div>
                     <div className="space-y-2">
                         <Label>Etnia</Label>
-                        <Select onValueChange={(val) => setProfile({ ...profile, ethnicity: val })}>
+                        <Select value={profile.ethnicity} onValueChange={(val) => setProfile({ ...profile, ethnicity: val })}>
                             <SelectTrigger className={errors.ethnicity ? "border-destructive" : ""}>
                                 <SelectValue placeholder="Seleccionar" />
                             </SelectTrigger>
@@ -287,7 +240,9 @@ export default function ProfileForm({ onComplete, initialEmail }: ProfileFormPro
                             <p className="text-sm text-muted-foreground">
                                 {profile.photos.length > 0
                                     ? `${profile.photos.length} fotos seleccionadas`
-                                    : "Arrastra o haz clic para subir fotos"}
+                                    : fotosGuardadas
+                                        ? `Tienes ${fotosGuardadas} guardadas. Sube otras para cambiarlas`
+                                        : "Arrastra o haz clic para subir fotos"}
                             </p>
                         </div>
                     </div>
@@ -308,7 +263,7 @@ export default function ProfileForm({ onComplete, initialEmail }: ProfileFormPro
                                 <p className="text-sm text-muted-foreground">
                                     {profile.video
                                         ? profile.video.name
-                                        : "Sube tu videobook"}
+                                        : perfil?.video ? "Tienes un vídeo guardado. Sube otro para cambiarlo" : "Sube tu videobook"}
                                 </p>
                             </div>
                             {errors.video && <p className="text-xs text-destructive">{errors.video}</p>}
