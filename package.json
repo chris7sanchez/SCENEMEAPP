@@ -14,7 +14,7 @@
         "typecheck": "tsc --noEmit",
         "test": "vitest run",
         "test:watch": "vitest",
-        "reglas": "npx -y firebase-tools deploy --only firestore:rules,storage --project xperimental-hub"
+        "reglas": "npx -y firebase-tools deploy --only firestore:rules,storage --project scene-me"
     },
     "dependencies": {
         "@genkit-ai/googleai": "^1.14.1",
