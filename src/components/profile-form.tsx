@@ -11,6 +11,7 @@ import { UserProfile } from "@/lib/types";
 import { Upload, User, Video, Image as ImageIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { perfilAGuardar } from "@/lib/perfil";
+import PerfilVista from "@/components/perfil-vista";
 import { useToast } from "@/hooks/use-toast";
 
 interface ProfileFormProps {
@@ -75,6 +76,8 @@ export default function ProfileForm({ onComplete, initialEmail, perfil }: Profil
 
     const { toast } = useToast();
     const [isUploading, setIsUploading] = useState(false);
+    // Con la ficha ya guardada se entra viéndola; el formulario, al pulsar «Editar».
+    const [editando, setEditando] = useState(!perfil?.firstName);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -116,6 +119,7 @@ export default function ProfileForm({ onComplete, initialEmail, perfil }: Profil
             await auth.updateProfile(guardado as unknown as UserProfile);
             onComplete(guardado as unknown as UserProfile);
             setProfile((p) => ({ ...p, photos: [], video: null }));
+            setEditando(false);
 
             toast(fallos.length
                 ? { title: "Datos guardados, pero faltan archivos", description: `No se pudo subir: ${fallos.join(', ')}`, variant: "destructive" }
@@ -127,6 +131,8 @@ export default function ProfileForm({ onComplete, initialEmail, perfil }: Profil
             setIsUploading(false);
         }
     };
+
+    if (!editando && perfil) return <PerfilVista perfil={perfil} onEditar={() => setEditando(true)} />;
 
     return (
         <div className="max-w-3xl mx-auto p-6 bg-card border border-white/10 rounded-xl shadow-2xl">
