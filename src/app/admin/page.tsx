@@ -611,7 +611,7 @@ export default function AdminPage() {
                                                         <div className="flex items-center gap-2 mb-1">
                                                             <span className="font-mono text-xs text-zinc-500">ID: {order.id}</span>
                                                             <span className="bg-green-900/50 text-green-400 text-xs px-2 py-0.5 rounded-full border border-green-800 uppercase font-bold">
-                                                                {order.status === 'deposit_paid' ? 'Reserva Pagada' : order.status}
+                                                                {String(order.paymentMethod).startsWith('paid_via_') ? 'Sin cobrar (pago simulado)' : order.status === 'pending' ? 'Solicitud sin cobrar' : order.status === 'deposit_paid' ? 'Reserva Pagada' : order.status}
                                                             </span>
                                                         </div>
                                                         <h3 className="text-xl font-bold text-white flex items-center gap-2">

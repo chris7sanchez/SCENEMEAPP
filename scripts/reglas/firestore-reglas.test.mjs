@@ -55,7 +55,7 @@ describe('lo que la app hace de verdad SIGUE funcionando', () => {
     await assertSucceeds(bravo(bea(), 'p0', 'bea'));
   });
   it('orders: pedido con sesión; el admin los lee', async () => {
-    await assertSucceeds(addDoc(collection(ana(), 'orders'), { genre: 'x', contact: { name: 'a', email: 'a@x', phone: '1' }, userId: 'ana', status: 'deposit_paid', createdAt: serverTimestamp(), totalAmount: 300, depositAmount: 0, remainingAmount: 300, paymentMethod: 'card', shootDates: [], preferredMonths: [] }));
+    await assertSucceeds(addDoc(collection(ana(), 'orders'), { genre: 'x', contact: { name: 'a', email: 'a@x', phone: '1' }, userId: 'ana', status: 'pending', createdAt: serverTimestamp(), totalAmount: 300, depositAmount: 0, remainingAmount: 300, paymentMethod: 'sin_cobro', shootDates: [], preferredMonths: [] }));
     await assertSucceeds(getDoc(doc(adminDb(), 'orders/x')));
   });
 });
@@ -92,7 +92,8 @@ describe('lo que NO debe poderse', () => {
     await assertFails(addDoc(collection(bea(), 'comunidad/p3/comentarios'), { uid: 'bea', autor: 'B', texto: 'x'.repeat(1201), creado: 1 }));
   });
   it('pedidos sin sesión, en nombre de otro o leer los de otros', async () => {
-    const base = { userId: 'ana', status: 'deposit_paid', totalAmount: 1 };
+    const base = { userId: 'ana', status: 'pending', totalAmount: 1 };
+    await assertFails(addDoc(collection(ana(), 'orders'), { ...base, status: 'deposit_paid' }));
     await assertFails(addDoc(collection(anon(), 'orders'), base));
     await assertFails(addDoc(collection(bea(), 'orders'), base));
     await assertFails(addDoc(collection(ana(), 'orders'), { ...base, status: 'completed' }));
