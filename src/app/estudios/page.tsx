@@ -10,10 +10,11 @@ import { useRouter } from 'next/navigation';
 import NavEstudios from '@/components/NavEstudios';
 import BuscadorGuiones from '@/components/estudios/BuscadorGuiones';
 import { prepararEnsayo } from '@/lib/ensayar';
+import { rutaReferencias } from '@/lib/guiones-ia';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     Search, Star, Users, Clapperboard, FileText, Plus, Trash2,
-    Play, ExternalLink, X, Loader2, ArrowLeft, Mic,
+    Play, ExternalLink, X, Loader2, ArrowLeft, Mic, Film, type LucideIcon,
 } from 'lucide-react';
 import {
     listar, guardar, nuevoId, buscarPeliculas, SinClaveError,
@@ -59,7 +60,7 @@ const PIEL = `
 .cinemateca .group:hover{ transform:translateY(-2px); box-shadow:0 14px 34px rgba(0,0,0,.5) }
 `;
 
-const PESTANAS: { id: Coleccion; label: string; icono: React.ElementType }[] = [
+const PESTANAS: { id: Coleccion; label: string; icono: LucideIcon }[] = [
     { id: 'favoritas', label: 'Películas', icono: Star },
     { id: 'moodboard', label: 'Personajes', icono: Users },
     { id: 'escenas', label: 'Escenas', icono: Clapperboard },
@@ -122,6 +123,10 @@ export default function EstudiosPage() {
             <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
                 <Link href="/backlot" className="mb-6 inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-[var(--cin-dim)] transition hover:text-[var(--cin-accent)]">
                     <ArrowLeft className="h-3.5 w-3.5" /> Volver al backlot
+                </Link>
+
+                <Link href="/fotogramas" className="mb-6 ml-4 inline-flex items-center gap-2 rounded-full border border-[var(--cin-accent)] px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--cin-accent)] transition hover:bg-[var(--cin-accent-soft)]">
+                    <Clapperboard className="h-3.5 w-3.5" /> Fotogramas: buscar planos de cine
                 </Link>
 
                 <header className="mb-8">
@@ -233,6 +238,10 @@ export default function EstudiosPage() {
                                                             <Mic className="h-3.5 w-3.5" /> Ensayar en el Plató
                                                         </button>
                                                     )}
+                                                    <button type="button" onClick={() => router.push(rutaReferencias({ titulo: g.titulo, escena: g.escena, texto: g.texto }))}
+                                                        className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-[var(--cin-accent)] hover:text-[var(--cin-accent-dark)]">
+                                                        <Film className="h-3.5 w-3.5" /> Referencias de cine
+                                                    </button>
                                                     {g.enlace && (
                                                         <a href={g.enlace} target="_blank" rel="noopener noreferrer"
                                                             className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-[var(--cin-dim)] hover:text-[var(--cin-ink)]">
@@ -286,7 +295,7 @@ function Peliculas({ uid, items, setItems, abrirFicha }: {
             setResultados(await buscarPeliculas(q));
         } catch (err: any) {
             setError(err instanceof SinClaveError
-                ? 'La búsqueda automática necesita una clave de TMDB (gratuita). Mientras tanto puedes añadir películas a mano.'
+                ? 'Esta búsqueda está desactivada. Para encontrar escenas y referencias de cualquier película usa Fotogramas (botón de arriba o pestaña de abajo). Aquí puedes añadir la película a mano.'
                 : 'No se pudo buscar ahora mismo. Inténtalo de nuevo.');
             setManual(true);
             console.warn('[estudios] búsqueda:', err);

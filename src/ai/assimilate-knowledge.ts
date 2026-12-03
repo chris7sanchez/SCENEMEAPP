@@ -1,8 +1,8 @@
 'use server';
 
-import { ai, safeGenerate } from './genkit';
+import { generarTexto, conReintentos, leerJson } from './gemini-json';
 import { AssimilateKnowledgeInputSchema, AssimilateKnowledgeOutputSchema } from './schemas';
-import { z } from 'genkit';
+import type { z } from 'zod';
 import { frenarAccionIA } from '@/lib/seguridad-acciones';
 
 // ============================================
@@ -12,6 +12,20 @@ import { frenarAccionIA } from '@/lib/seguridad-acciones';
 
 type AssimilateKnowledgeInput = z.infer<typeof AssimilateKnowledgeInputSchema>;
 type AssimilateKnowledgeOutput = z.infer<typeof AssimilateKnowledgeOutputSchema>;
+
+// La misma forma que AssimilateKnowledgeOutputSchema, tal como la pide Gemini.
+const CAMPOS = ['target', 'category', 'value', 'description'];
+const ESQUEMA_CONOCIMIENTO = {
+    type: 'OBJECT',
+    required: ['summary', 'knowledge'],
+    properties: {
+        summary: { type: 'STRING' },
+        knowledge: {
+            type: 'ARRAY',
+            items: { type: 'OBJECT', required: CAMPOS, properties: Object.fromEntries(CAMPOS.map((c) => [c, { type: 'STRING' }])) },
+        },
+    },
+};
 
 /**
  * Assimilates raw text into structured astrological knowledge entries.
@@ -55,16 +69,17 @@ export async function assimilateKnowledge(input: AssimilateKnowledgeInput): Prom
     // Fallback using deterministic parser
     const fallback = fallbackDeterministicAssimilation(content);
 
-    return await safeGenerate(
-        () => ai.generate({
-            model: 'googleai/gemini-flash-latest',
-            system: systemPrompt,
-            prompt: userPrompt,
-            output: { schema: AssimilateKnowledgeOutputSchema }
-        }),
-        fallback,
-        'Knowledge Assimilation'
-    );
+    try {
+        const texto = await conReintentos(() => generarTexto([{ text: userPrompt }], {
+            modelo: 'gemini-flash-latest',
+            sistema: systemPrompt,
+            esquema: ESQUEMA_CONOCIMIENTO,
+        }));
+        return AssimilateKnowledgeOutputSchema.parse(leerJson(texto));
+    } catch (error) {
+        console.error('[Knowledge Assimilation] fallo de la IA:', error);
+        return fallback;
+    }
 }
 
 /**

@@ -1,5 +1,5 @@
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { ref, uploadBytes, getBytes } from 'firebase/storage';
+import { ref, uploadBytes, getBytes, listAll } from 'firebase/storage';
 import { readFileSync } from 'node:fs';
 import { describe, it, beforeAll, afterAll } from 'vitest';
 let env;
@@ -14,7 +14,8 @@ describe('storage', () => {
     await assertSucceeds(uploadBytes(ref(st('ana'), 'users/ana/avatar.jpg'), b, { contentType: 'image/jpeg' }));
     await assertSucceeds(uploadBytes(ref(st('ana'), 'users/ana/videos/v.mkv'), b));
     await assertSucceeds(uploadBytes(ref(st('ana'), 'users/ana/scenes/s1/script_g.pdf'), b, { contentType: 'application/pdf' }));
-    await assertSucceeds(getBytes(ref(st('bea'), 'submissions/ana/2026-10-18/1_toma.mp4')));
+    await assertSucceeds(getBytes(ref(st('ana'), 'submissions/ana/2026-10-18/1_toma.mp4')));
+    await assertSucceeds(getBytes(ref(st('ana'), 'users/ana/avatar.jpg')));
   });
   it('lo que no', async () => {
     await assertFails(uploadBytes(ref(st('bea'), 'submissions/ana/2026-10-18/x.mp4'), b, { contentType: 'video/mp4' }));
@@ -23,5 +24,8 @@ describe('storage', () => {
     await assertFails(uploadBytes(ref(st('ana'), 'users/ana/pagina.html'), b, { contentType: 'text/html' }));
     await assertFails(uploadBytes(ref(st('ana'), 'otra/cosa.jpg'), b, { contentType: 'image/jpeg' }));
     await assertFails(getBytes(ref(st(null), 'submissions/ana/2026-10-18/1_toma.mp4')));
+    await assertFails(getBytes(ref(st('bea'), 'submissions/ana/2026-10-18/1_toma.mp4')));
+    await assertFails(getBytes(ref(st('bea'), 'users/ana/avatar.jpg')));
+    await assertFails(listAll(ref(st('bea'), 'users/ana')));
   });
 });

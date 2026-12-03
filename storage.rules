@@ -12,8 +12,9 @@ rules_version = '2';
 //   users/{uid}/scenes/{escena}/{archivo}     material de escena (storage.ts)
 //
 // Cada uno sólo escribe en SU carpeta, sólo imágenes, vídeo, audio o PDF, y con
-// tope de tamaño. Leer pide sesión. (Los vídeos de la Sala de visionado se ven
-// con su enlace de descarga, que lleva su propio permiso: no dependen de esto.)
+// tope de tamaño. Leer y listar, sólo el dueño (03/12/2026). (Los vídeos de la
+// Sala de visionado se ven con su enlace de descarga, que lleva su propio
+// permiso: no dependen de esto.)
 // Todo lo demás, cerrado.
 
 service firebase.storage {
@@ -37,7 +38,7 @@ service firebase.storage {
     }
 
     match /submissions/{uid}/{resto=**} {
-      allow read: if request.auth != null;
+      allow read: if esDueno(uid);
       allow create, update: if esDueno(uid) && tamanoPermitido()
         && (request.resource.contentType.matches('(video|audio)/.*')
           || request.resource.contentType == 'application/octet-stream');
@@ -45,7 +46,7 @@ service firebase.storage {
     }
 
     match /users/{uid}/{resto=**} {
-      allow read: if request.auth != null;
+      allow read: if esDueno(uid);
       allow create, update: if esDueno(uid) && tamanoPermitido() && tipoPermitido();
       allow delete: if esDueno(uid);
     }

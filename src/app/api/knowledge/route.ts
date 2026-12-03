@@ -6,6 +6,10 @@ import { soloEnDesarrollo } from '@/lib/seguridad';
 const DATA_FILE = path.join(process.cwd(), 'data', 'custom-knowledge.json');
 
 export async function GET() {
+    // Base de conocimiento interna: publicada, no se enseña a nadie.
+    const fuera = soloEnDesarrollo();
+    if (fuera) return fuera as any;
+
     try {
         if (!fs.existsSync(DATA_FILE)) {
             return NextResponse.json([]);

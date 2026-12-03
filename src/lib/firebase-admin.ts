@@ -34,7 +34,7 @@ export function obtenerAdmin(): typeof admin | null {
     return ensureAdmin() ? admin : null;
 }
 
-export interface UsuarioVerificado { uid: string; email?: string }
+export interface UsuarioVerificado { uid: string; email?: string; emailVerified?: boolean }
 
 /**
  * Quién llama, según el token de sesión de Firebase que manda el navegador en
@@ -46,16 +46,17 @@ export async function usuarioDe(req: Request): Promise<UsuarioVerificado | null>
     if (!token || !ensureAdmin()) return null;
     try {
         const d = await admin.auth().verifyIdToken(token);
-        return { uid: d.uid, email: d.email };
+        return { uid: d.uid, email: d.email, emailVerified: d.email_verified === true };
     } catch {
         return null;
     }
 }
 
-/** El mismo criterio que firestore.rules: el uid de la contraseña maestra o el email del admin. */
+/** El mismo criterio que firestore.rules: el uid de la contraseña maestra o el email del admin ya verificado. */
 export function esAdmin(u: UsuarioVerificado | null): boolean {
     if (!u) return false;
     if (u.uid === 'admin-dashboard') return true;
     const adminEmail = (process.env.ADMIN_EMAIL || process.env.NEXT_PUBLIC_ADMIN_EMAIL || 'chris.7sanchez@gmail.com').toLowerCase();
-    return !!u.email && u.email.toLowerCase() === adminEmail;
+    // Sin verificar no vale: cualquiera puede registrarse con un email que no es suyo.
+    return u.emailVerified === true && !!u.email && u.email.toLowerCase() === adminEmail;
 }

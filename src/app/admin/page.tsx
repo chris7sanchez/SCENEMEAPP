@@ -34,9 +34,11 @@ declare global {
     }
 }
 import { collection, query, orderBy, onSnapshot } from "firebase/firestore";
+import CanjesAdmin from "@/components/admin/CanjesAdmin";
 import { db } from "@/lib/firebase";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { signInWithCustomToken } from 'firebase/auth';
+import { sendEmailVerification, signInWithCustomToken } from 'firebase/auth';
+import { accesoAdmin } from '@/lib/admin-acceso';
 import { auth as firebaseAuth } from "@/lib/firebase";
 import { auth } from "@/lib/auth";
 import { LetrasSceneMe } from '@/components/marca/letras-scene-me';
@@ -51,6 +53,7 @@ export default function AdminPage() {
     const [orders, setOrders] = useState<any[]>([]);
     const [loadingOrders, setLoadingOrders] = useState(true);
     const [activeTab, setActiveTab] = useState("orders");
+    const [canjesPendientes, setCanjesPendientes] = useState(0);
 
     // AI Generator State
     const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
@@ -85,23 +88,33 @@ export default function AdminPage() {
 
     // Check authentication on mount
     useEffect(() => {
-        const unsubscribe = firebaseAuth.onAuthStateChanged(async (user) => {
+        const fbAuth = firebaseAuth;
+        if (!fbAuth) { setIsLoadingAuth(false); return; } // Firebase no configurado: no hay sesión que comprobar
+        const unsubscribe = fbAuth.onAuthStateChanged(async (user) => {
             if (!user) {
                 setIsAuthenticated(false);
                 setIsLoadingAuth(false);
                 return;
             }
 
-            const adminEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL;
-            const isAdminUid = user.uid === 'admin-dashboard';
-            const isEmailAdmin = user.email && adminEmail && user.email.toLowerCase() === adminEmail.toLowerCase();
-
-            if (isAdminUid || isEmailAdmin || !adminEmail) {
+            const acceso = accesoAdmin(user, process.env.NEXT_PUBLIC_ADMIN_EMAIL);
+            if (acceso === 'si') {
                 setIsAuthenticated(true);
             } else {
                 setIsAuthenticated(false);
-                // Si el usuario no es admin, cerramos sesión para evitar estados ambiguos
-                await firebaseAuth.signOut();
+                if (acceso === 'sin_verificar') {
+                    try {
+                        await sendEmailVerification(user);
+                        setLoginError("Te hemos enviado un correo para verificar tu dirección. Pulsa su enlace y vuelve a entrar.");
+                    } catch (e) {
+                        console.error("No se pudo enviar la verificación", e);
+                        setLoginError("Tu email no está verificado y no se ha podido enviar el correo. Prueba más tarde o usa la contraseña maestra.");
+                    }
+                } else {
+                    setLoginError("Este usuario no tiene permisos de administrador.");
+                }
+                // Si no puede entrar, cerramos sesión para evitar estados ambiguos
+                await fbAuth.signOut();
             }
             setIsLoadingAuth(false);
         });
@@ -116,8 +129,9 @@ export default function AdminPage() {
         if (!isAuthenticated) return;
 
         setFirestoreError(null);
+        if (!db) { setFirestoreError("Sin conexión con la base de datos"); setLoadingOrders(false); return; }
         setLoadingOrders(true);
-        
+
         const q = query(collection(db, "orders"), orderBy("createdAt", "desc"));
 
         const unsubscribe = onSnapshot(
@@ -162,7 +176,7 @@ export default function AdminPage() {
 
                 if (res.ok) {
                     const { token } = await res.json();
-                    if (token) {
+                    if (token && firebaseAuth) {
                         await signInWithCustomToken(firebaseAuth, token);
                         setIsAuthenticated(true);
                         return;
@@ -182,15 +196,8 @@ export default function AdminPage() {
         // auth.login devuelve { success }, no un booleano: antes el `if` daba
         // siempre verdadero y sólo la comprobación del email salvaba el acceso.
         const { success } = await auth.login(email, password);
-        if (success) {
-            const adminEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL;
-            if (adminEmail && email.toLowerCase() === adminEmail.toLowerCase()) {
-                setIsAuthenticated(true);
-            } else {
-                setLoginError("Este usuario no tiene permisos de administrador.");
-                await auth.logout(); // Logout unauthorized user
-            }
-        } else {
+        // Si las credenciales valen, quien decide si entra es el aviso de sesión de arriba.
+        if (!success) {
             setLoginError("Credenciales incorrectas o contraseña maestra inválida.");
         }
     };
@@ -505,7 +512,7 @@ export default function AdminPage() {
                                             placeholder="Identidad Director"
                                             value={email}
                                             onChange={(e) => setEmail(e.target.value)}
-                                            className="pl-12 bg-white/5 border-white/10 text-white placeholder:text-zinc-600 focus:border-primary/50 focus:bg-primary/5 transition-all h-14 rounded-xl text-base"
+                                            className="pl-12 bg-white/5 border-white/10 text-white placeholder:text-zinc-400 focus:border-primary/50 focus:bg-primary/5 transition-all h-14 rounded-xl text-base"
                                         />
                                     </div>
                                     <div className="group relative">
@@ -520,7 +527,7 @@ export default function AdminPage() {
                                             placeholder="Clave Maestra"
                                             value={password}
                                             onChange={(e) => setPassword(e.target.value)}
-                                            className="pl-12 bg-white/5 border-white/10 text-white placeholder:text-zinc-600 focus:border-primary/50 focus:bg-primary/5 transition-all h-14 rounded-xl text-base"
+                                            className="pl-12 bg-white/5 border-white/10 text-white placeholder:text-zinc-400 focus:border-primary/50 focus:bg-primary/5 transition-all h-14 rounded-xl text-base"
                                         />
                                     </div>
                                 </div>
@@ -558,10 +565,17 @@ export default function AdminPage() {
                 </div>
 
                 <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                    <TabsList className="grid w-full grid-cols-2 bg-zinc-900">
+                    <TabsList className="grid w-full grid-cols-3 bg-zinc-900">
                         <TabsTrigger value="orders">📦 Pedidos ({orders.length})</TabsTrigger>
                         <TabsTrigger value="generator">✨ Generador IA {selectedOrderId && `(Pedido Activo)`}</TabsTrigger>
+                        <TabsTrigger value="canjes">🎟 Canjes{canjesPendientes > 0 && ` (${canjesPendientes})`}</TabsTrigger>
                     </TabsList>
+
+                    {/* forceMount: la lista se pide al entrar al panel, y así la
+                        pestaña ya enseña cuántos canjes hay pendientes. */}
+                    <TabsContent value="canjes" forceMount className="mt-6 data-[state=inactive]:hidden">
+                        <CanjesAdmin onContar={setCanjesPendientes} />
+                    </TabsContent>
 
                     <TabsContent value="orders" className="mt-6">
                         {firestoreError && (
@@ -599,7 +613,7 @@ export default function AdminPage() {
                                                         <div className="flex items-center gap-2 mb-1">
                                                             <span className="font-mono text-xs text-zinc-500">ID: {order.id}</span>
                                                             <span className="bg-green-900/50 text-green-400 text-xs px-2 py-0.5 rounded-full border border-green-800 uppercase font-bold">
-                                                                {order.status === 'deposit_paid' ? 'Reserva Pagada' : order.status}
+                                                                {String(order.paymentMethod).startsWith('paid_via_') ? 'Sin cobrar (pago simulado)' : order.status === 'pending' ? 'Solicitud sin cobrar' : order.status === 'deposit_paid' ? 'Reserva Pagada' : order.status}
                                                             </span>
                                                         </div>
                                                         <h3 className="text-xl font-bold text-white flex items-center gap-2">
@@ -659,6 +673,12 @@ export default function AdminPage() {
                                                     <span className="text-zinc-500 block text-xs uppercase">Logline</span>
                                                     <p className="line-clamp-3 text-zinc-400 italic">"{order.logline || order.surpriseData?.word || 'Sin logline'}"</p>
                                                 </div>
+                                                {order.companero?.nombre && (
+                                                    <div>
+                                                        <span className="text-zinc-500 block text-xs uppercase">Compañero propuesto (tablón)</span>
+                                                        {order.companero.nombre}
+                                                    </div>
+                                                )}
                                             </div>
                                         </div>
                                     </Card>

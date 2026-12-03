@@ -112,7 +112,8 @@ function CreatorContent() {
         contact: { name: "", email: "", phone: "" },
         professionalScript: false,
         reviewByProfessional: false,
-        professionalActors: false
+        professionalActors: false,
+        companero: null
     });
 
     const updateForm = (data: Partial<FormData>) => {
@@ -209,7 +210,13 @@ function CreatorContent() {
                     <div className="max-w-3xl mx-auto w-full p-6 animate-in fade-in duration-500">
                         <section className="mb-12">
                             <h2 className="text-3xl font-black italic text-white uppercase tracking-tighter mb-8">AJUSTES DE PERFIL</h2>
-                            <ProfileForm initialEmail={currentUserEmail} onComplete={(p) => setUserProfile(p)} />
+                            <ProfileForm
+                                // Se vuelve a montar cuando llega el perfil guardado.
+                                key={userProfile ? 'con-perfil' : 'sin-perfil'}
+                                perfil={userProfile}
+                                initialEmail={currentUserEmail}
+                                onComplete={(p) => setUserProfile((antes) => ({ ...antes, ...p }))}
+                            />
                         </section>
                         
                         <section className="mt-12 p-8 bg-zinc-900/50 border border-white/5 rounded-3xl space-y-6">

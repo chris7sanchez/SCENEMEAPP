@@ -14,6 +14,7 @@ const ana = () => env.authenticatedContext('ana', { email: 'ana@x.com' }).firest
 const bea = () => env.authenticatedContext('bea', { email: 'bea@x.com' }).firestore();
 const anon = () => env.unauthenticatedContext().firestore();
 const adminDb = () => env.authenticatedContext('admin-dashboard').firestore();
+const porEmail = (verificado) => env.authenticatedContext('jefe', { email: 'chris.7sanchez@gmail.com', email_verified: verificado }).firestore();
 const URL_OK = 'https://firebasestorage.googleapis.com/v0/b/x/o/v.mp4?alt=media&token=1';
 const escena = { title: 'T', synopsis: 'S', characters: ['A', 'B'], lines: [{ character: 'A', text: 'hola' }] };
 const post = (uid) => ({ uid, autor: 'Ana', fecha: '2026-10-18', titulo: 'T', downloadURL: URL_OK, submissionId: 's1', creado: 1, bravos: 0 });
@@ -55,12 +56,16 @@ describe('lo que la app hace de verdad SIGUE funcionando', () => {
     await assertSucceeds(bravo(bea(), 'p0', 'bea'));
   });
   it('orders: pedido con sesión; el admin los lee', async () => {
-    await assertSucceeds(addDoc(collection(ana(), 'orders'), { genre: 'x', contact: { name: 'a', email: 'a@x', phone: '1' }, userId: 'ana', status: 'deposit_paid', createdAt: serverTimestamp(), totalAmount: 300, depositAmount: 0, remainingAmount: 300, paymentMethod: 'card', shootDates: [], preferredMonths: [] }));
+    await assertSucceeds(addDoc(collection(ana(), 'orders'), { genre: 'x', contact: { name: 'a', email: 'a@x', phone: '1' }, userId: 'ana', status: 'pending', createdAt: serverTimestamp(), totalAmount: 300, depositAmount: 0, remainingAmount: 300, paymentMethod: 'sin_cobro', shootDates: [], preferredMonths: [] }));
     await assertSucceeds(getDoc(doc(adminDb(), 'orders/x')));
   });
 });
 
 describe('lo que NO debe poderse', () => {
+  it('ser admin con el email sin verificar', async () => {
+    await assertFails(getDoc(doc(porEmail(false), 'orders/x')));
+    await assertSucceeds(getDoc(doc(porEmail(true), 'orders/x')));
+  });
   it('reescribir la escena del día ya creada', async () => {
     await sembrar('dailyScenes/2026-10-18', { scene: escena, createdAt: 1 });
     await assertFails(setDoc(doc(bea(), 'dailyScenes/2026-10-18'), { scene: { ...escena, title: 'HACKEADO' }, createdAt: 2 }));
@@ -92,7 +97,8 @@ describe('lo que NO debe poderse', () => {
     await assertFails(addDoc(collection(bea(), 'comunidad/p3/comentarios'), { uid: 'bea', autor: 'B', texto: 'x'.repeat(1201), creado: 1 }));
   });
   it('pedidos sin sesión, en nombre de otro o leer los de otros', async () => {
-    const base = { userId: 'ana', status: 'deposit_paid', totalAmount: 1 };
+    const base = { userId: 'ana', status: 'pending', totalAmount: 1 };
+    await assertFails(addDoc(collection(ana(), 'orders'), { ...base, status: 'deposit_paid' }));
     await assertFails(addDoc(collection(anon(), 'orders'), base));
     await assertFails(addDoc(collection(bea(), 'orders'), base));
     await assertFails(addDoc(collection(ana(), 'orders'), { ...base, status: 'completed' }));

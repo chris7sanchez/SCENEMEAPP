@@ -12,23 +12,26 @@ export interface OrderData extends FormData {
     paymentMethod: string;
 }
 
-export const createOrder = async (formData: FormData, totalAmount: number, depositAmount: number, paymentMethod: string) => {
-    const user = auth.currentUser;
+// La web todavía no cobra: un pedido es una solicitud, sin nada pagado.
+export const createOrder = async (formData: FormData, totalAmount: number) => {
+    const user = auth?.currentUser;
     if (!user) throw new Error("User not authenticated");
 
     const orderData = {
         ...formData,
         userId: user.uid,
-        status: 'deposit_paid',
+        status: 'pending',
         createdAt: serverTimestamp(),
         totalAmount: totalAmount,
-        depositAmount: depositAmount,
-        remainingAmount: totalAmount - depositAmount,
-        paymentMethod: paymentMethod,
+        depositAmount: 0,
+        remainingAmount: totalAmount,
+        paymentMethod: 'sin_cobro',
         // Sanitize undefined values to null for Firestore
         shootDates: formData.shootDates?.map(d => d.toISOString()) || [],
         preferredMonths: formData.preferredMonths || []
     };
+
+    if (!db) throw new Error("Sin base de datos");
 
     try {
         const docRef = await addDoc(collection(db, "orders"), orderData);

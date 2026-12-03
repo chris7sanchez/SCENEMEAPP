@@ -5,9 +5,9 @@
 // no recibía nada de vuelta.
 //
 // Transcripción con Whisper (OpenAI, la misma clave que ya usa el TTS) y las
-// notas con Gemini vía Genkit, como el resto de flujos de la app.
+// notas con Gemini.
 
-import { getAI, withRetry } from '@/ai/genkit';
+import { generarTexto, conReintentos } from '@/ai/gemini-json';
 import { frenar } from '@/lib/seguridad';
 
 export const runtime = 'nodejs';
@@ -109,9 +109,8 @@ Compara ambas cosas y devuelve SOLO un JSON válido, sin markdown ni texto alred
 Reglas: entre 2 y 4 notas, ninguna genérica. Si se ha saltado o cambiado texto, dilo en una nota. No comentes la calidad del audio ni de la transcripción. No inventes lo que no puedas deducir del texto.`;
 
     try {
-        const ai = getAI();
-        const { text } = await withRetry(() => ai.generate({ prompt }));
-        const limpio = String(text ?? '').replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+        const text = await conReintentos(() => generarTexto([{ text: prompt }]));
+        const limpio = text.replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
         const desde = limpio.indexOf('{');
         const hasta = limpio.lastIndexOf('}');
         if (desde < 0 || hasta < 0) throw new Error('respuesta sin JSON');
