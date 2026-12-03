@@ -1,0 +1,109 @@
+diff --git a/src/app/page.tsx b/src/app/page.tsx
+index 91819dd..4e52b72 100644
+--- a/src/app/page.tsx
++++ b/src/app/page.tsx
+@@ -1,15 +1,17 @@
+ import type { Metadata } from 'next';
+ 
+ import '@/components/landing/pelicula.css';
+-import ScrollCine from '@/components/scroll-cine/ScrollCine';
+-import { Puertas } from '@/components/landing/puertas';
++import '@/components/landing3d/landing3d.css';
+ import { ClaquetaMenu } from '@/components/landing/claqueta-menu';
+-import { Metodo } from '@/components/landing/metodo';
+ import { Estudios } from '@/components/landing/estudios';
+ import { Laboratorio } from '@/components/landing/laboratorio';
+ import { Preguntas } from '@/components/landing/preguntas';
+ import { Cierre } from '@/components/landing/cierre';
+-import { MarcoBook } from '@/components/propuesta/book-opciones';
++import { Portada3D } from '@/components/landing3d/portada';
++import { DefinicionLuz } from '@/components/landing3d/definicion-luz';
++import { BookAbanico } from '@/components/landing3d/book-abanico';
++import { ClaquetaEscena } from '@/components/landing3d/claqueta-escena';
++import { VisorSelfTape } from '@/components/landing3d/visor-selftape';
+ 
+ export const metadata: Metadata = {
+     title: 'SCENE ME — Un studio para el actor',
+@@ -32,11 +34,12 @@ export const metadata: Metadata = {
+  *
+  * El landing anterior está entero en _PARKING/landing-anterior-2026-09-26/.
+  *
+- * 01/10/2026: la propuesta que se probó en /propuesta pasa a ser la portada
+- * (Christian): fondo de placa antigua (.pel--placa), claqueta en oro, el
+- * principio en galería con la columna central fija (InicioGaleria) y EL BOOK
+- * en su marco, con el Relevo. Detrás, el resto del Método (la escena y el
+- * self-tape), los Estudios, el Laboratorio, las Preguntas y el cierre.
++ * 03/12/2026: la portada que se toca. Arriba, el carrete 3D con el trabajo
++ * rodado; después la definición, las tres tomas (el abanico del book, la
++ * claqueta de la escena y el visor del self-tape), los Estudios con un ensayo
++ * de muestra, el Laboratorio, las Preguntas y el cierre. Cada texto sale una
++ * sola vez. Las piezas están en components/landing3d; lo anterior (scroll
++ * cinematográfico, puertas, marco del book) sigue en el repositorio.
+  */
+ 
+ export default function Portada() {
+@@ -73,25 +76,14 @@ export default function Portada() {
+                 }}
+             />
+ 
+-            {/*
+-                18/10/2026 (Christian): la portada pasa a ser el scroll
+-                cinematográfico. El vídeo de presentación deja de rodarse solo:
+-                lo gobierna el scroll (components/scroll-cine), y en su recorrido
+-                entran el titular, las fotos reales y los dos botones. Por eso ya
+-                no se pintan la cabecera en bucle (landing/presentacion.tsx) ni
+-                la galería de tres columnas (propuesta/inicio-galeria.tsx): los
+-                ficheros siguen en el repositorio, aparcados.
+-
+-                Al terminar el recorrido queda el menú de la claqueta, pegado
+-                arriba mientras se baja por el resto, y las dos puertas.
+-            */}
+-            <ScrollCine />
+             <div className="sticky top-0 z-30">
+                 <ClaquetaMenu variante="oro" />
+             </div>
+-            <Puertas />
+-            <MarcoBook opcion={3} />
+-            <Metodo sinBook />
++            <Portada3D />
++            <DefinicionLuz />
++            <BookAbanico />
++            <ClaquetaEscena />
++            <VisorSelfTape />
+             <Estudios />
+             <Laboratorio />
+             <Preguntas />
+diff --git a/src/components/landing/estudios.tsx b/src/components/landing/estudios.tsx
+index 8c88d71..e02ee8e 100644
+--- a/src/components/landing/estudios.tsx
++++ b/src/components/landing/estudios.tsx
+@@ -1,6 +1,7 @@
+ 'use client';
+ 
+ import { BotonPelicula, Codigo, Fotograma, Perforado } from '@/components/landing/tira';
++import { EnsayoDemo } from '@/components/landing3d/ensayo-demo';
+ 
+ /*
+  * La otra mitad: lo que pasa entre rodaje y rodaje.
+@@ -97,6 +98,8 @@ export function Estudios() {
+                         </div>
+                     </div>
+                 </div>
++
++                <EnsayoDemo />
+             </div>
+         </section>
+     );
+diff --git a/src/components/landing/laboratorio.tsx b/src/components/landing/laboratorio.tsx
+index cdbf39a..d50b1a9 100644
+--- a/src/components/landing/laboratorio.tsx
++++ b/src/components/landing/laboratorio.tsx
+@@ -62,7 +62,7 @@ export function Laboratorio() {
+                         {EN_QUIMICA.map((f) => (
+                             <li
+                                 key={f.titulo}
+-                                className="flex gap-4 border-b border-[var(--pel-sombra)] p-6 sm:border-r lg:border-b-0 [&:last-child]:border-b-0 [&:last-child]:border-r-0"
++                                className="l3-revelable flex gap-4 border-b border-[var(--pel-sombra)] p-6 sm:border-r lg:border-b-0 [&:last-child]:border-b-0 [&:last-child]:border-r-0"
+                             >
+                                 {/* "Sin revelar" va impreso en el margen, en
+                                     vertical, no de antetítulo sobre el rótulo.

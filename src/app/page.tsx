@@ -1,15 +1,14 @@
 import type { Metadata } from 'next';
+import { Sora } from 'next/font/google';
 
-import '@/components/landing/pelicula.css';
-import ScrollCine from '@/components/scroll-cine/ScrollCine';
-import { Puertas } from '@/components/landing/puertas';
-import { ClaquetaMenu } from '@/components/landing/claqueta-menu';
-import { Metodo } from '@/components/landing/metodo';
-import { Estudios } from '@/components/landing/estudios';
-import { Laboratorio } from '@/components/landing/laboratorio';
-import { Preguntas } from '@/components/landing/preguntas';
-import { Cierre } from '@/components/landing/cierre';
-import { MarcoBook } from '@/components/propuesta/book-opciones';
+import '@/components/portada/portada.css';
+import { Portada as PortadaCartelera } from '@/components/portada/portada';
+
+// La letra de los textos de la portada; los titulares son Archivo, que ya carga el layout.
+const sora = Sora({ subsets: ['latin'], variable: '--pt-sora', display: 'swap' });
+
+// Antes de pintar: con movimiento, html.pt-mov (puertas cerradas desde el primer fotograma).
+const SCRIPT_MOVIMIENTO = "if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('pt-mov')";
 
 export const metadata: Metadata = {
     title: 'SCENE ME — Un studio para el actor',
@@ -37,11 +36,19 @@ export const metadata: Metadata = {
  * principio en galería con la columna central fija (InicioGaleria) y EL BOOK
  * en su marco, con el Relevo. Detrás, el resto del Método (la escena y el
  * self-tape), los Estudios, el Laboratorio, las Preguntas y el cierre.
+ *
+ * 03/12/2026 (Christian): la portada pasa a ser la maqueta «Cartelera» que
+ * aprobó viéndola (public/maquetas/a.html, sin subir): portal con puertas que
+ * se abren con el scroll, el método en cuatro pasos, la app y «Empieza hoy».
+ * Letra: Archivo estrecha en titulares y Sora en el texto. Está en
+ * components/portada. El scroll cinematográfico, las puertas, el marco del book
+ * y el resto de components/landing siguen en el repositorio, sin usar aquí; la
+ * landing 3D que se probó antes está en _PARKING/landing3d-2026-12-03/.
  */
 
 export default function Portada() {
     return (
-        <div className="pel pel--placa min-h-screen">
+        <>
 
             <script
                 type="application/ld+json"
@@ -73,29 +80,8 @@ export default function Portada() {
                 }}
             />
 
-            {/*
-                18/10/2026 (Christian): la portada pasa a ser el scroll
-                cinematográfico. El vídeo de presentación deja de rodarse solo:
-                lo gobierna el scroll (components/scroll-cine), y en su recorrido
-                entran el titular, las fotos reales y los dos botones. Por eso ya
-                no se pintan la cabecera en bucle (landing/presentacion.tsx) ni
-                la galería de tres columnas (propuesta/inicio-galeria.tsx): los
-                ficheros siguen en el repositorio, aparcados.
-
-                Al terminar el recorrido queda el menú de la claqueta, pegado
-                arriba mientras se baja por el resto, y las dos puertas.
-            */}
-            <ScrollCine />
-            <div className="sticky top-0 z-30">
-                <ClaquetaMenu variante="oro" />
-            </div>
-            <Puertas />
-            <MarcoBook opcion={3} />
-            <Metodo sinBook />
-            <Estudios />
-            <Laboratorio />
-            <Preguntas />
-            <Cierre />
-        </div>
+            <script dangerouslySetInnerHTML={{ __html: SCRIPT_MOVIMIENTO }} />
+            <PortadaCartelera claseFuente={sora.variable} />
+        </>
     );
 }

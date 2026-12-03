@@ -105,9 +105,11 @@ contar el Método.
 - Logo: la claqueta (commit `b1611d5`), presente en los siete sitios donde hace
   falta; los iconos se versionan en `src/lib/iconos-version.ts`.
 - Idioma: castellano en todo, incluido el código y los mensajes de commit.
-- Tipografías aprobadas para el landing: **Archivo 800** para titulares y
-  **Instrument Serif en cursiva** para los acentos. El usuario las eligió
-  viendo maquetas y son vinculantes.
+- Tipografías aprobadas para el landing (desde el 03/12/2026): **Archivo
+  estrecha (75 %) 800** para titulares y **Sora** para el texto, con lo que hay
+  que leer primero destacado en amarillo (#F5C842). El usuario las eligió viendo
+  la maqueta «Cartelera» y sustituyen a Archivo 800 + Instrument Serif en
+  cursiva. Son vinculantes.
 - El texto del Método está aprobado palabra por palabra y no se reescribe sin
   pedirlo.
 - El fondo del landing no puede ser blanco ni crema: decisión explícita del
