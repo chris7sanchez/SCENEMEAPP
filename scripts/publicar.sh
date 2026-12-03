@@ -2,10 +2,12 @@
 #
 # PUBLICAR: una palabra en vez de tres comandos.
 #
-# Existe porque la conexión GitHub→Vercel está rota (la cuenta de GitHub está
-# marcada como spam desde el 18/09/2026, ticket de soporte #4781187) y mientras
-# eso dure nadie despliega solo: hay que subirlo desde este ordenador. Tres
-# comandos a mano, en el orden correcto, cada vez. Y el orden importa: la vez
+# Nació cuando la conexión GitHub→Vercel estaba rota (la cuenta de GitHub
+# marcada como spam desde el 18/09/2026, ticket de soporte #4781187). Desde el
+# 03/12/2026 vuelve a funcionar: cada push a main se despliega solo. Este
+# script sirve para publicar a mano desde este ordenador, con las pruebas
+# antes (el despliegue desde git no las pasa). Tres comandos a mano, en el
+# orden correcto, cada vez. Y el orden importa: la vez
 # que se saltó el `pull` se desplegó una copia vieja y se perdió media tarde
 # buscando un fallo que ya estaba arreglado.
 #
@@ -16,8 +18,8 @@
 # Trae lo último de GitHub, lo despliega en producción, y luego PREGUNTA a la
 # web si de verdad llegó: no da nada por bueno porque el comando no fallara.
 #
-# Cuando GitHub quite la marca, esto deja de hacer falta: cada push a main se
-# desplegará solo. El script puede quedarse, no estorba.
+# Con el despliegue automático de vuelta ya no hace falta para cada cambio,
+# pero puede quedarse: no estorba.
 
 set -euo pipefail
 

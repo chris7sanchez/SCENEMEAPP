@@ -94,10 +94,13 @@ botón que no lleve a ningún sitio:
 del producto (`/actorlogia`, `/astrologia`, `/alquimia`) pero no se nombra al
 contar el Método.
 
-**Restricción de despliegue:** la conexión GitHub→Vercel está rota desde el
-18/09/2026 (cuenta marcada como spam, ticket #4781187). Se publica a mano con
-`npm run publicar`, que hace pull, despliega y luego pregunta a
-`/api/assets` si los ficheros llegaron.
+**Despliegue:** cada push a `main` se publica solo en Vercel (comprobado el
+03/12/2026: el push de `bf89101` desplegó producción sin hacer nada más). La
+conexión GitHub→Vercel estuvo rota desde el 18/09/2026 (cuenta marcada como
+spam, ticket #4781187). Ojo: Vercel sólo hace `next build` y no pasa las
+pruebas, así que hay que pasarlas (`npx vitest run`) antes del push.
+`npm run publicar` sigue valiendo para publicar a mano, y `/api/assets` dice
+qué versión está publicada y si llegaron los ficheros.
 
 ## Brand Commitments
 
