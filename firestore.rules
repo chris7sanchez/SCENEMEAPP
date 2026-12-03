@@ -14,10 +14,12 @@ service cloud.firestore {
 
     function isAdmin() {
       // Permitir acceso si el usuario es el administrador verificado vía contraseña maestra (UID fijo)
-      // o si su email coincide con el administrador configurado.
+      // o si su email coincide con el administrador configurado Y está verificado:
+      // cualquiera puede registrarse con un email que no es suyo.
       return request.auth != null && (
         request.auth.uid == 'admin-dashboard' || 
-        request.auth.token.email == 'chris.7sanchez@gmail.com'
+        (request.auth.token.email == 'chris.7sanchez@gmail.com'
+          && request.auth.token.email_verified == true)
       );
     }
 

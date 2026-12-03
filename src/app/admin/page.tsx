@@ -37,7 +37,8 @@ import { collection, query, orderBy, onSnapshot } from "firebase/firestore";
 import CanjesAdmin from "@/components/admin/CanjesAdmin";
 import { db } from "@/lib/firebase";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { signInWithCustomToken } from 'firebase/auth';
+import { sendEmailVerification, signInWithCustomToken } from 'firebase/auth';
+import { accesoAdmin } from '@/lib/admin-acceso';
 import { auth as firebaseAuth } from "@/lib/firebase";
 import { auth } from "@/lib/auth";
 import { LetrasSceneMe } from '@/components/marca/letras-scene-me';
@@ -96,15 +97,23 @@ export default function AdminPage() {
                 return;
             }
 
-            const adminEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL;
-            const isAdminUid = user.uid === 'admin-dashboard';
-            const isEmailAdmin = user.email && adminEmail && user.email.toLowerCase() === adminEmail.toLowerCase();
-
-            if (isAdminUid || isEmailAdmin || !adminEmail) {
+            const acceso = accesoAdmin(user, process.env.NEXT_PUBLIC_ADMIN_EMAIL);
+            if (acceso === 'si') {
                 setIsAuthenticated(true);
             } else {
                 setIsAuthenticated(false);
-                // Si el usuario no es admin, cerramos sesión para evitar estados ambiguos
+                if (acceso === 'sin_verificar') {
+                    try {
+                        await sendEmailVerification(user);
+                        setLoginError("Te hemos enviado un correo para verificar tu dirección. Pulsa su enlace y vuelve a entrar.");
+                    } catch (e) {
+                        console.error("No se pudo enviar la verificación", e);
+                        setLoginError("Tu email no está verificado y no se ha podido enviar el correo. Prueba más tarde o usa la contraseña maestra.");
+                    }
+                } else {
+                    setLoginError("Este usuario no tiene permisos de administrador.");
+                }
+                // Si no puede entrar, cerramos sesión para evitar estados ambiguos
                 await fbAuth.signOut();
             }
             setIsLoadingAuth(false);
@@ -187,15 +196,8 @@ export default function AdminPage() {
         // auth.login devuelve { success }, no un booleano: antes el `if` daba
         // siempre verdadero y sólo la comprobación del email salvaba el acceso.
         const { success } = await auth.login(email, password);
-        if (success) {
-            const adminEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL;
-            if (adminEmail && email.toLowerCase() === adminEmail.toLowerCase()) {
-                setIsAuthenticated(true);
-            } else {
-                setLoginError("Este usuario no tiene permisos de administrador.");
-                await auth.logout(); // Logout unauthorized user
-            }
-        } else {
+        // Si las credenciales valen, quien decide si entra es el aviso de sesión de arriba.
+        if (!success) {
             setLoginError("Credenciales incorrectas o contraseña maestra inválida.");
         }
     };
@@ -510,7 +512,7 @@ export default function AdminPage() {
                                             placeholder="Identidad Director"
                                             value={email}
                                             onChange={(e) => setEmail(e.target.value)}
-                                            className="pl-12 bg-white/5 border-white/10 text-white placeholder:text-zinc-600 focus:border-primary/50 focus:bg-primary/5 transition-all h-14 rounded-xl text-base"
+                                            className="pl-12 bg-white/5 border-white/10 text-white placeholder:text-zinc-400 focus:border-primary/50 focus:bg-primary/5 transition-all h-14 rounded-xl text-base"
                                         />
                                     </div>
                                     <div className="group relative">
@@ -525,7 +527,7 @@ export default function AdminPage() {
                                             placeholder="Clave Maestra"
                                             value={password}
                                             onChange={(e) => setPassword(e.target.value)}
-                                            className="pl-12 bg-white/5 border-white/10 text-white placeholder:text-zinc-600 focus:border-primary/50 focus:bg-primary/5 transition-all h-14 rounded-xl text-base"
+                                            className="pl-12 bg-white/5 border-white/10 text-white placeholder:text-zinc-400 focus:border-primary/50 focus:bg-primary/5 transition-all h-14 rounded-xl text-base"
                                         />
                                     </div>
                                 </div>
