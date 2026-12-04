@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ArrowLeft, Calendar as CalendarIcon, Clock, CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { es } from 'date-fns/locale';
 import EjemploSelftape from '@/components/booking/EjemploSelftape';
 
 function BookingContent() {
@@ -123,7 +124,7 @@ function BookingContent() {
                         <h1 className="text-3xl md:text-4xl font-display font-black uppercase tracking-wider text-white">
                             Reserva tu <span className="text-primary">Sesión</span>
                         </h1>
-                        <p className="text-zinc-500 text-xs md:text-sm font-bold uppercase tracking-widest">
+                        <p className="text-zinc-300 text-xs md:text-sm font-bold uppercase tracking-widest">
                             Book Actoral & Self-Tapes
                         </p>
                     </div>
@@ -149,12 +150,13 @@ function BookingContent() {
                                     <CardContent className="p-0 flex justify-center pb-4">
                                         <Calendar
                                             mode="single"
+                                            locale={es}
                                             selected={date}
                                             onSelect={handleDateSelect}
                                             className="rounded-md border-none text-white"
                                             classNames={{
                                                 day_selected: "bg-primary text-black hover:bg-primary/90 focus:bg-primary/90",
-                                                day_today: "bg-zinc-800 text-white",
+                                                day_today: "bg-zinc-800 text-white aria-selected:bg-primary aria-selected:text-black",
                                             }}
                                             disabled={(date) => date < new Date()}
                                         />
@@ -185,10 +187,10 @@ function BookingContent() {
                                                 </Button>
                                             ))}
                                         </div>
-                                        {loadingSlots && <p className="text-zinc-500 text-xs text-center py-4">Consultando agenda…</p>}
+                                        {loadingSlots && <p className="text-zinc-400 text-xs text-center py-4">Consultando agenda…</p>}
                                         {slotsError && <p className="text-red-400 text-xs text-center py-4">{slotsError}</p>}
                                         {!loadingSlots && !slotsError && timeSlots.length === 0 && (
-                                            <p className="text-zinc-500 text-xs text-center py-4">Sin huecos libres este día. Prueba otra fecha.</p>
+                                            <p className="text-zinc-400 text-xs text-center py-4">Sin huecos libres este día. Prueba otra fecha.</p>
                                         )}
                                         <div className="grid grid-cols-2 md:grid-cols-1 gap-2">
                                         {timeSlots.map((slot) => (
@@ -263,7 +265,7 @@ function BookingContent() {
                                 </div>
                                 <h2 className="text-3xl font-black text-white uppercase tracking-wider mb-2">¡Solicitud Enviada!</h2>
                                 <p className="text-zinc-400 max-w-md mx-auto mb-8">
-                                    Hemos recibido tu solicitud de reserva para el <strong>{date?.toLocaleDateString()}</strong> a las <strong>{time}</strong>.
+                                    Hemos recibido tu solicitud de reserva para el <strong>{date?.toLocaleDateString('es-ES')}</strong> a las <strong>{time}</strong>.
                                     <br /><br />
                                     Está pendiente de confirmación: recibirás un email en cuanto quede confirmada.
                                 </p>
@@ -291,7 +293,7 @@ function BookingContent() {
                                     <div className="flex justify-between items-center border-b border-zinc-800 pb-2">
                                         <span className="text-zinc-400 text-sm">Fecha</span>
                                         <span className="text-white font-bold text-sm">
-                                            {date ? date.toLocaleDateString() : '-'}
+                                            {date ? date.toLocaleDateString('es-ES') : '-'}
                                         </span>
                                     </div>
                                     <div className="flex justify-between items-center border-b border-zinc-800 pb-2">
