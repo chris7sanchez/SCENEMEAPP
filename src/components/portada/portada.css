@@ -87,7 +87,8 @@ html.pt-mov{scroll-behavior:smooth}
 .pt .lema>span,.pt .lema>a{display:block}
 .pt .l-pre,.pt .l-sub{font:600 clamp(13px,1.2vw,18px)/1.4 var(--sora);letter-spacing:.14em;text-transform:uppercase}
 .pt .l-pre .hl,.pt .l-sub .hl{font-weight:700}
-.pt .l-grito{max-width:20ch;font-family:Archivo,sans-serif;font-stretch:75%;font-weight:800;font-size:clamp(32px,3.7vw,60px);line-height:1;letter-spacing:.005em;text-transform:uppercase}
+.pt .l-sub{max-width:24ch;font-size:clamp(32px,3.7vw,60px);line-height:1.1;letter-spacing:.005em}
+.pt .l-grito{font-family:Archivo,sans-serif;font-stretch:75%;font-weight:800;font-size:clamp(26px,2.5vw,36px);line-height:1.1;letter-spacing:.05em;text-transform:uppercase}
 .pt .lema .l-cta{margin-top:clamp(2px,.6vh,6px);font-family:Archivo,sans-serif;font-stretch:75%;font-weight:700;font-size:clamp(17px,1.6vw,24px);line-height:1.2;letter-spacing:.05em;text-transform:uppercase;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;text-decoration-color:var(--linea)}
 .pt .l-cta b{color:var(--amarillo);font-weight:800;font-size:1.2em;margin-left:.2em}
 .pt .l-cta:hover{text-decoration-color:var(--amarillo)}
